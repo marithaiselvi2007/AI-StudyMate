@@ -1,0 +1,6 @@
+{
+  "name": "AI StudyMate",
+  "description": "Your personal AI learning companion for document-grounded Q&A, smart summaries, quizzes, flashcards, study planner, and progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

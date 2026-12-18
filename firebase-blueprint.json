@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, academic background, learning preferences, and study summary stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "fullName": { "type": "string", "description": "Display name of the student." },
+        "email": { "type": "string", "description": "Google account email address." },
+        "photoUrl": { "type": "string", "description": "Google profile photo URL." },
+        "studentCategory": { "type": "string", "description": "Educational stage category." },
+        "preferredLanguage": { "type": "string", "description": "Preferred study language." },
+        "classOrGrade": { "type": "string", "description": "Class or grade for school/higher secondary." },
+        "courseOrDegree": { "type": "string", "description": "Degree or course name." },
+        "department": { "type": "string", "description": "Academic department." },
+        "academicYear": { "type": "string", "description": "Current academic year." },
+        "semester": { "type": "string", "description": "Current semester." },
+        "subjects": { "type": "array", "description": "List of enrolled or target subjects." },
+        "learningGoals": { "type": "string", "description": "Personal study goals." },
+        "preferredStudyDurationMin": { "type": "integer", "description": "Preferred session length in minutes." },
+        "dailyStudyTargetMin": { "type": "integer", "description": "Daily study goal in minutes." },
+        "preferredDifficulty": { "type": "string", "description": "Preferred explanation and quiz difficulty." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether initial onboarding has been completed." },
+        "totalStudyMinutes": { "type": "integer", "description": "Total logged study minutes." },
+        "currentStreakDays": { "type": "integer", "description": "Consecutive study days streak." },
+        "lastStudyEpochDay": { "type": "integer", "description": "Epoch day of the most recent study session." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["userId", "fullName", "email", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "StudyDocumentCloud": {
+      "title": "StudyDocumentCloud",
+      "description": "Synchronized metadata for uploaded study PDF documents.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PROCESSING", "READY", "ERROR", "EMPTY", "PASSWORD_PROTECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "fileSizeBytes", "pageCount", "chunkCount", "status", "createdAt", "updatedAt"]
+    },
+    "QuizAttemptCloud": {
+      "title": "QuizAttemptCloud",
+      "description": "Synchronized quiz attempt outcome and weak topics summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "documentId": { "type": "string" },
+        "documentTitle": { "type": "string" },
+        "topic": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "scorePercent": { "type": "integer" },
+        "weakTopics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "documentTitle", "totalQuestions", "correctCount", "scorePercent", "createdAt"]
+    },
+    "StudyTaskCloud": {
+      "title": "StudyTaskCloud",
+      "description": "Study planner task synchronized for the student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "targetDateEpochDay": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "completedAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "subject", "targetDateEpochDay", "durationMinutes", "completed", "createdAt", "updatedAt"]
+    },
+    "AchievementCloud": {
+      "title": "AchievementCloud",
+      "description": "Earned achievement badge synchronized for the student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "badgeKey": { "type": "string" },
+        "title": { "type": "string" },
+        "unlockedAtEpochMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "badgeKey", "title", "unlockedAtEpochMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile and learning preferences."
+    },
+    "/users/{userId}/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/StudyDocumentCloud" },
+      "description": "User-scoped study document metadata."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttemptCloud" },
+      "description": "User-scoped quiz attempt records."
+    },
+    "/users/{userId}/study_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTaskCloud" },
+      "description": "User-scoped study planner tasks."
+    },
+    "/users/{userId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementCloud" },
+      "description": "User-scoped unlocked achievement badges."
+    }
+  }
+}

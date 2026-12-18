@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.email is string && data.email.size() <= 200 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        (!('studentCategory' in data) || (data.studentCategory is string && data.studentCategory.size() <= 60)) &&
+        (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 60)) &&
+        (!('classOrGrade' in data) || (data.classOrGrade is string && data.classOrGrade.size() <= 80)) &&
+        (!('courseOrDegree' in data) || (data.courseOrDegree is string && data.courseOrDegree.size() <= 120)) &&
+        (!('department' in data) || (data.department is string && data.department.size() <= 120)) &&
+        (!('academicYear' in data) || (data.academicYear is string && data.academicYear.size() <= 40)) &&
+        (!('semester' in data) || (data.semester is string && data.semester.size() <= 40)) &&
+        (!('subjects' in data) || (data.subjects is list && data.subjects.size() <= 20 && (data.subjects.size() == 0 || data.subjects[0] is string))) &&
+        (!('learningGoals' in data) || (data.learningGoals is string && data.learningGoals.size() <= 500)) &&
+        (!('preferredStudyDurationMin' in data) || (data.preferredStudyDurationMin is int && data.preferredStudyDurationMin >= 5 && data.preferredStudyDurationMin <= 360)) &&
+        (!('dailyStudyTargetMin' in data) || (data.dailyStudyTargetMin is int && data.dailyStudyTargetMin >= 5 && data.dailyStudyTargetMin <= 720)) &&
+        (!('preferredDifficulty' in data) || (data.preferredDifficulty is string && data.preferredDifficulty.size() <= 40)) &&
+        data.onboardingCompleted is bool &&
+        (!('totalStudyMinutes' in data) || (data.totalStudyMinutes is int && data.totalStudyMinutes >= 0 && data.totalStudyMinutes <= 1000000)) &&
+        (!('currentStreakDays' in data) || (data.currentStreakDays is int && data.currentStreakDays >= 0 && data.currentStreakDays <= 10000)) &&
+        (!('lastStudyEpochDay' in data) || (data.lastStudyEpochDay is int && data.lastStudyEpochDay >= 0)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyDocument(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.subject is string && data.subject.size() <= 100 &&
+        data.fileSizeBytes is int && data.fileSizeBytes >= 0 &&
+        data.pageCount is int && data.pageCount >= 0 && data.pageCount <= 5000 &&
+        data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 50000 &&
+        data.status is string && data.status in ['PROCESSING', 'READY', 'ERROR', 'EMPTY', 'PASSWORD_PROTECTED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuizAttempt(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        (!('documentId' in data) || (data.documentId is string && data.documentId.size() <= 128)) &&
+        data.documentTitle is string && data.documentTitle.size() >= 1 && data.documentTitle.size() <= 200 &&
+        (!('topic' in data) || (data.topic is string && data.topic.size() <= 120)) &&
+        (!('difficulty' in data) || (data.difficulty is string && data.difficulty.size() <= 40)) &&
+        data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 50 &&
+        data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 50 &&
+        data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+        (!('weakTopics' in data) || (data.weakTopics is list && data.weakTopics.size() <= 20 && (data.weakTopics.size() == 0 || data.weakTopics[0] is string))) &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.subject is string && data.subject.size() <= 100 &&
+        (!('topic' in data) || (data.topic is string && data.topic.size() <= 120)) &&
+        data.targetDateEpochDay is int && data.targetDateEpochDay >= 0 &&
+        data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 600 &&
+        data.completed is bool &&
+        (!('completedAtEpochMs' in data) || (data.completedAtEpochMs is int && data.completedAtEpochMs >= 0)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAchievement(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.badgeKey is string && data.badgeKey.size() >= 1 && data.badgeKey.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.unlockedAtEpochMs is int && data.unlockedAtEpochMs >= 0 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'email', 'photoUrl', 'studentCategory',
+                         'preferredLanguage', 'classOrGrade', 'courseOrDegree', 'department',
+                         'academicYear', 'semester', 'subjects', 'learningGoals',
+                         'preferredStudyDurationMin', 'dailyStudyTargetMin', 'preferredDifficulty',
+                         'onboardingCompleted', 'totalStudyMinutes', 'currentStreakDays',
+                         'lastStudyEpochDay', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'email', 'photoUrl', 'studentCategory', 'preferredLanguage',
+                           'classOrGrade', 'courseOrDegree', 'department', 'academicYear', 'semester',
+                           'subjects', 'learningGoals', 'preferredStudyDurationMin', 'dailyStudyTargetMin',
+                           'preferredDifficulty', 'onboardingCompleted', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'totalStudyMinutes', 'currentStreakDays', 'lastStudyEpochDay', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /documents/{documentId} {
+        allow get: if isOwner(userId) && isValidId(documentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(documentId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'subject', 'fileSizeBytes', 'pageCount', 'chunkCount', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'subject', 'fileSizeBytes', 'pageCount', 'chunkCount', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidStudyDocument(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(documentId) &&
+                         isValidStudyDocument(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'pageCount', 'chunkCount', 'status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(documentId);
+      }
+
+      match /quiz_attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll(['userId', 'documentTitle', 'totalQuestions', 'correctCount', 'scorePercent', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'documentId', 'documentTitle', 'topic', 'difficulty', 'totalQuestions', 'correctCount', 'scorePercent', 'weakTopics', 'createdAt']) &&
+                         isValidQuizAttempt(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /study_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'subject', 'targetDateEpochDay', 'durationMinutes', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'subject', 'topic', 'targetDateEpochDay', 'durationMinutes', 'completed', 'completedAtEpochMs', 'createdAt', 'updatedAt']) &&
+                         isValidStudyTask(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidStudyTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'topic', 'targetDateEpochDay', 'durationMinutes', 'completed', 'completedAtEpochMs', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /achievements/{achievementId} {
+        allow get: if isOwner(userId) && isValidId(achievementId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(achievementId) &&
+                         incoming().keys().hasAll(['userId', 'badgeKey', 'title', 'unlockedAtEpochMs', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'badgeKey', 'title', 'unlockedAtEpochMs', 'createdAt']) &&
+                         isValidAchievement(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(achievementId);
+      }
+    }
+  }
+}
