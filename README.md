@@ -93,7 +93,7 @@ Profile and Settings
 
     The following architecture explains how AI StudyMate processes uploaded PDF documents and provides AI-based learning support.
 
-   AI StudyMate Complete System Architecture.png
+
 
 
 8. Project Modules
