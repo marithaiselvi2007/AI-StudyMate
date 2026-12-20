@@ -89,14 +89,8 @@ Profile and Settings
 
   Version Control| Git, GitHub
 
-6. System Architecture
 
-    The following architecture explains how AI StudyMate processes uploaded PDF documents and provides AI-based learning support.
-
-
-
-
-8. Project Modules
+6. Project Modules
 
 - User Authentication
 - Student Onboarding
@@ -111,7 +105,7 @@ Profile and Settings
 - Achievements
 - Profile and Settings
 
-8. Testing
+7. Testing
 
    The project includes Android application checks, Python backend syntax checks and unit tests.
 
@@ -123,7 +117,7 @@ Profile and Settings
 
   Live end-to-end backend and Firebase integration checks remain to be verified in the local environment.
 
-9. Future Enhancements
+8. Future Enhancements
 
 - Support for additional document formats.
 - Improved learning recommendations.
@@ -131,10 +125,10 @@ Profile and Settings
 - Additional language support.
 - Enhanced learning analytics.
 
-10. Project Repository
+9. Project Repository
 
    GitHub: https://github.com/marithaiselvi2007/AI-StudyMate
 
-11. Conclusion
+10. Conclusion
 
    AI StudyMate aims to make studying easier, smarter and more interactive. By combining PDF processing, AI-based question answering and learning progress tracking, it provides students with a personal digital learning companion.
