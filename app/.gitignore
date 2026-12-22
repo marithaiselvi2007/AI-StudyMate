@@ -1,1 +1,28 @@
 /build
+
+
+# Secret files
+.env
+.env.*
+!.env.example
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Database files
+*.db
+*.sqlite3
+
+# Uploaded student documents
+backend/data/uploads/
+
+# ChromaDB storage
+backend/chroma_db/
+
+# Temporary files
+*.log
+.DS_Store
+.vscode/
